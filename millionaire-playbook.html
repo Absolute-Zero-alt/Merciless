@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Millionaire Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;600;700&family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   ROOT & RESET
+═══════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#FFD166;--coral:#EF476F;--teal:#06D6A0;--blue:#118AB2;--purple:#9B5DE5;
+  --ink:#0a0812;--paper:#faf8f4;
+  --f-display:'Syne',sans-serif;
+  --f-body:'DM Sans',sans-serif;
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{background:var(--ink);color:#fff;font-family:var(--f-body);overflow-x:hidden;cursor:none}
+
+/* ═══ CURSOR ═══ */
+#cur{position:fixed;top:0;left:0;z-index:9999;pointer-events:none;mix-blend-mode:difference}
+#cur-dot{width:10px;height:10px;border-radius:50%;background:#fff;position:absolute;transform:translate(-50%,-50%)}
+#cur-ring{width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.5);position:absolute;transform:translate(-50%,-50%);transition:all .1s}
+
+/* ═══ 3D CANVAS BG ═══ */
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+
+/* ═══ NAV ═══ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1.2rem 4rem;
+  background:rgba(10,8,18,0.6);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(255,255,255,0.05);
+}
+.nav-logo{
+  font-family:var(--f-display);font-weight:800;font-size:1.3rem;
+  background:linear-gradient(135deg,var(--gold),var(--coral));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  text-decoration:none;letter-spacing:-0.02em;
+}
+.nav-tabs{display:flex;gap:0.3rem}
+.nav-tab{
+  font-family:var(--f-display);font-size:0.75rem;font-weight:700;
+  letter-spacing:0.1em;text-transform:uppercase;
+  color:rgba(255,255,255,0.45);background:none;border:none;
+  padding:0.6rem 1.2rem;border-radius:30px;
+  cursor:none;transition:all .3s;
+}
+.nav-tab:hover,.nav-tab.active{
+  color:#fff;background:rgba(255,255,255,0.1);
+}
+.nav-tab.active{
+  background:linear-gradient(135deg,rgba(255,209,102,0.2),rgba(239,71,111,0.2));
+  color:var(--gold);
+}
+
+/* ═══ PAGES ═══ */
+.page{
+  position:relative;z-index:10;
+  min-height:100vh;
+  display:none;
+  padding-top:80px;
+}
+.page.active{display:block}
+
+/* ═══════════════════════════════════════
+   PAGE 1 — THE PATH
+═══════════════════════════════════════ */
+.hero-wrap{
+  min-height:calc(100vh - 80px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:4rem 2rem 2rem;
+  position:relative;
+}
+.badge{
+  display:inline-flex;align-items:center;gap:0.5rem;
+  background:rgba(255,209,102,0.12);border:1px solid rgba(255,209,102,0.3);
+  color:var(--gold);border-radius:30px;
+  font-size:0.72rem;font-weight:500;letter-spacing:0.15em;text-transform:uppercase;
+  padding:0.45rem 1.2rem;margin-bottom:2rem;
+  animation:fadeUp .8s ease both;
+}
+.hero-title{
+  font-family:var(--f-display);font-weight:800;
+  font-size:clamp(3rem,9vw,8rem);line-height:0.95;
+  letter-spacing:-0.04em;margin-bottom:1.5rem;
+  animation:fadeUp .8s .15s ease both;
+}
+.hero-title .line1{display:block;color:#fff}
+.hero-title .line2{
+  display:block;
+  background:linear-gradient(90deg,var(--gold),var(--coral),var(--purple),var(--teal));
+  background-size:200% auto;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  animation:gradShift 4s linear infinite;
+}
+@keyframes gradShift{to{background-position:200% center}}
+.hero-sub{
+  font-size:clamp(1rem,2.5vw,1.25rem);font-weight:300;
+  color:rgba(255,255,255,0.5);max-width:580px;line-height:1.75;
+  margin:0 auto 3rem;animation:fadeUp .8s .3s ease both;
+}
+.hero-ctas{
+  display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;
+  animation:fadeUp .8s .45s ease both;
+}
+.btn{
+  font-family:var(--f-display);font-weight:700;font-size:0.8rem;
+  letter-spacing:0.1em;text-transform:uppercase;
+  padding:1rem 2.5rem;border-radius:50px;
+  text-decoration:none;cursor:none;
+  transition:all .3s;display:inline-block;border:none;
+}
+.btn-fill{
+  background:linear-gradient(135deg,var(--gold),var(--coral));
+  color:var(--ink);box-shadow:0 8px 30px rgba(255,209,102,0.3);
+}
+.btn-fill:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(255,209,102,0.5)}
+.btn-outline{
+  background:transparent;color:#fff;
+  border:1.5px solid rgba(255,255,255,0.2);
+}
+.btn-outline:hover{background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.5)}
+
+/* 3D floating cards row */
+.cards-row{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:1.5rem;max-width:1200px;margin:5rem auto 0;padding:0 2rem 4rem;
+}
+.card-3d{
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:20px;padding:2.2rem;
+  position:relative;overflow:hidden;
+  transform-style:preserve-3d;
+  transition:transform .5s,box-shadow .5s,border-color .5s;
+  cursor:none;
+}
+.card-3d::before{
+  content:'';position:absolute;inset:0;border-radius:inherit;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,0.06),transparent 60%);
+  opacity:0;transition:opacity .3s;
+}
+.card-3d:hover{
+  transform:perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(12px);
+  box-shadow:0 30px 60px rgba(0,0,0,0.4);
+}
+.card-3d:hover::before{opacity:1}
+.card-accent{
+  width:48px;height:48px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;margin-bottom:1.4rem;
+}
+.card-h{font-family:var(--f-display);font-weight:700;font-size:1.1rem;margin-bottom:0.6rem;color:#fff}
+.card-p{font-size:0.88rem;line-height:1.7;color:rgba(255,255,255,0.45);font-weight:300}
+.card-num{
+  position:absolute;top:1.5rem;right:1.8rem;
+  font-family:var(--f-display);font-size:3.5rem;font-weight:800;
+  color:rgba(255,255,255,0.04);line-height:1;
+}
+
+/* Timeline — Path to $1M */
+.timeline-section{
+  max-width:900px;margin:0 auto;padding:4rem 2rem 8rem;
+}
+.section-eyebrow{
+  font-family:var(--f-display);font-size:0.7rem;font-weight:700;
+  letter-spacing:0.35em;text-transform:uppercase;
+  margin-bottom:1rem;
+}
+.section-heading{
+  font-family:var(--f-display);font-size:clamp(2rem,5vw,3.5rem);
+  font-weight:800;letter-spacing:-0.03em;line-height:1.1;
+  color:#fff;margin-bottom:1rem;
+}
+.section-heading em{font-style:normal;background:linear-gradient(90deg,var(--teal),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.tl{position:relative;margin-top:4rem}
+.tl::before{
+  content:'';position:absolute;left:28px;top:0;bottom:0;
+  width:2px;background:linear-gradient(to bottom,var(--gold),var(--coral),var(--purple),var(--teal));
+  border-radius:2px;
+}
+.tl-item{
+  display:flex;gap:2rem;padding:0 0 3rem 0;position:relative;
+  opacity:0;transform:translateX(-30px);
+  transition:opacity .6s,transform .6s;
+}
+.tl-item.vis{opacity:1;transform:none}
+.tl-bullet{
+  width:56px;height:56px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;position:relative;z-index:1;
+  border:2px solid;box-shadow:0 0 0 4px var(--ink);
+}
+.tl-body{}
+.tl-phase{font-family:var(--f-display);font-size:0.65rem;font-weight:700;letter-spacing:0.3em;text-transform:uppercase;margin-bottom:0.4rem}
+.tl-title{font-family:var(--f-display);font-size:1.2rem;font-weight:700;color:#fff;margin-bottom:0.5rem}
+.tl-desc{font-size:0.9rem;line-height:1.75;color:rgba(255,255,255,0.5);font-weight:300}
+.tl-chips{display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.8rem}
+.chip{
+  font-size:0.72rem;font-weight:500;padding:0.3rem 0.8rem;
+  border-radius:20px;border:1px solid;
+}
+
+/* ═══════════════════════════════════════
+   PAGE 2 — MARKETING STRATEGIES
+═══════════════════════════════════════ */
+.strat-hero{
+  padding:5rem 4rem 3rem;
+  background:linear-gradient(135deg,rgba(6,214,160,0.06),rgba(17,138,178,0.06));
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.strat-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+  gap:2px;background:rgba(255,255,255,0.04);
+  margin-top:0;
+}
+.strat-block{
+  background:var(--ink);padding:3rem 2.5rem;
+  position:relative;overflow:hidden;
+  cursor:none;
+  transition:background .4s;
+}
+.strat-block::after{
+  content:'';position:absolute;
+  bottom:0;left:0;right:0;height:3px;
+  transform:scaleX(0);transition:transform .4s;
+  transform-origin:left;
+}
+.strat-block:hover{background:rgba(255,255,255,0.02)}
+.strat-block:hover::after{transform:scaleX(1)}
+.s1::after{background:var(--gold)}
+.s2::after{background:var(--coral)}
+.s3::after{background:var(--teal)}
+.s4::after{background:var(--purple)}
+.s5::after{background:var(--blue)}
+.s6::after{background:linear-gradient(90deg,var(--gold),var(--coral))}
+.strat-icon{font-size:2.5rem;margin-bottom:1.5rem;display:block}
+.strat-num{
+  position:absolute;top:2rem;right:2.5rem;
+  font-family:var(--f-display);font-size:5rem;font-weight:800;
+  color:rgba(255,255,255,0.03);line-height:1;pointer-events:none;
+}
+.strat-h{font-family:var(--f-display);font-size:1.4rem;font-weight:700;color:#fff;margin-bottom:0.8rem;line-height:1.2}
+.strat-p{font-size:0.88rem;line-height:1.8;color:rgba(255,255,255,0.45);margin-bottom:1.5rem;font-weight:300}
+.strat-tactics{list-style:none;display:flex;flex-direction:column;gap:0.5rem}
+.strat-tactics li{
+  font-size:0.82rem;color:rgba(255,255,255,0.4);
+  padding:0.5rem 0;border-top:1px solid rgba(255,255,255,0.05);
+  display:flex;align-items:flex-start;gap:0.6rem;font-weight:300;
+}
+.strat-tactics li::before{content:'→';opacity:0.4;flex-shrink:0}
+
+/* ROI meter section */
+.roi-section{
+  max-width:1100px;margin:0 auto;padding:6rem 2rem;
+}
+.roi-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+.roi-bars{display:flex;flex-direction:column;gap:1.2rem;margin-top:2rem}
+.roi-bar-wrap{}
+.roi-bar-label{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:0.4rem;
+  font-size:0.82rem;font-weight:500;color:rgba(255,255,255,0.6);
+}
+.roi-bar-val{font-family:var(--f-display);font-weight:700;color:#fff}
+.roi-track{height:8px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden}
+.roi-fill{height:100%;border-radius:4px;transform:scaleX(0);transform-origin:left;transition:transform 1.5s cubic-bezier(.16,1,.3,1)}
+.roi-fill.vis{transform:scaleX(1)}
+
+/* ═══════════════════════════════════════
+   PAGE 3 — MINDSET & SYSTEMS
+═══════════════════════════════════════ */
+.mindset-hero{
+  padding:6rem 4rem 4rem;text-align:center;
+  position:relative;
+}
+.big-quote{
+  font-family:var(--f-display);font-size:clamp(1.4rem,4vw,3rem);
+  font-weight:800;line-height:1.3;letter-spacing:-0.02em;
+  max-width:900px;margin:2rem auto 1rem;color:#fff;
+}
+.big-quote span{background:linear-gradient(90deg,var(--gold),var(--coral));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+.systems-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:1.5rem;max-width:1200px;margin:4rem auto;padding:0 2rem;
+}
+.sys-card{
+  border-radius:24px;padding:2.5rem;
+  position:relative;overflow:hidden;
+  transform-style:preserve-3d;
+  transition:transform .4s,box-shadow .4s;
+  cursor:none;
+}
+.sys-card:hover{transform:perspective(600px) translateZ(16px);box-shadow:0 40px 80px rgba(0,0,0,0.5)}
+.sys-card .glow{
+  position:absolute;width:200px;height:200px;border-radius:50%;
+  top:-50px;right:-50px;filter:blur(60px);opacity:0.35;pointer-events:none;
+}
+.sys-h{font-family:var(--f-display);font-size:1.2rem;font-weight:700;color:#fff;margin-bottom:0.6rem}
+.sys-p{font-size:0.87rem;line-height:1.75;color:rgba(255,255,255,0.55);font-weight:300;margin-bottom:1.5rem}
+.sys-steps{list-style:none;counter-reset:step}
+.sys-steps li{
+  counter-increment:step;
+  font-size:0.82rem;color:rgba(255,255,255,0.45);
+  padding:0.5rem 0;border-bottom:1px solid rgba(255,255,255,0.06);
+  display:flex;gap:0.8rem;align-items:flex-start;font-weight:300;
+}
+.sys-steps li::before{
+  content:counter(step,'0');
+  font-family:var(--f-display);font-weight:700;font-size:0.7rem;
+  color:inherit;opacity:0.5;flex-shrink:0;margin-top:0.05rem;
+}
+
+/* INCOME PYRAMID */
+.pyramid-section{max-width:800px;margin:2rem auto 6rem;padding:0 2rem;text-align:center}
+.pyramid{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:3rem}
+.pyr-row{
+  display:flex;align-items:center;justify-content:center;
+  border-radius:8px;font-family:var(--f-display);font-weight:700;
+  font-size:0.8rem;letter-spacing:0.05em;color:var(--ink);
+  transition:transform .3s;cursor:none;
+  position:relative;overflow:hidden;
+}
+.pyr-row:hover{transform:scale(1.03)}
+.pyr-row span{position:relative;z-index:1;padding:0 1.5rem}
+.pyr-row .pyr-amt{
+  position:absolute;right:1.5rem;top:50%;transform:translateY(-50%);
+  font-size:0.9rem;font-weight:800;opacity:0.7;
+}
+
+/* Habits tracker visual */
+.habits-section{
+  max-width:1100px;margin:0 auto 6rem;padding:0 2rem;
+}
+.habits-grid{
+  display:grid;grid-template-columns:repeat(7,1fr);gap:4px;
+  margin-top:2rem;
+}
+.habit-cell{
+  aspect-ratio:1;border-radius:4px;
+  transition:transform .2s;cursor:none;
+}
+.habit-cell:hover{transform:scale(1.3)}
+
+/* ═══ FOOTER ═══ */
+footer{
+  background:rgba(255,255,255,0.02);
+  border-top:1px solid rgba(255,255,255,0.06);
+  padding:4rem;text-align:center;
+  font-size:0.8rem;color:rgba(255,255,255,0.25);
+  font-weight:300;letter-spacing:0.05em;
+  position:relative;z-index:10;
+}
+footer strong{
+  font-family:var(--f-display);font-weight:800;
+  background:linear-gradient(90deg,var(--gold),var(--coral));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+
+/* ═══ UTILS ═══ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .8s,transform .8s}
+.reveal.vis{opacity:1;transform:none}
+
+/* ═══ RESPONSIVE ═══ */
+@media(max-width:900px){
+  nav{padding:1rem 1.5rem}
+  .nav-tab{padding:0.5rem 0.8rem;font-size:0.65rem}
+  .strat-hero,.mindset-hero{padding:4rem 1.5rem 2rem}
+  .strat-grid{grid-template-columns:1fr}
+  .roi-grid{grid-template-columns:1fr}
+  .hero-wrap{padding:3rem 1.5rem 1rem}
+}
+@media(max-width:640px){
+  .cards-row{grid-template-columns:1fr;padding:0 1.2rem 3rem}
+  .timeline-section{padding:3rem 1.2rem 5rem}
+  .tl::before{left:20px}
+  .tl-bullet{width:40px;height:40px;font-size:1rem}
+  .habits-grid{grid-template-columns:repeat(5,1fr)}
+  .nav-logo{font-size:1.1rem}
+  footer{padding:2.5rem 1.5rem}
+}
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cur"><div id="cur-dot"></div><div id="cur-ring"></div></div>
+
+<!-- 3D Background Canvas -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">💰 Millionaire Playbook</a>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchPage(0)">① The Path</button>
+    <button class="nav-tab" onclick="switchPage(1)">② Marketing</button>
+    <button class="nav-tab" onclick="switchPage(2)">③ Mindset</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════
+     PAGE 1 — THE PATH TO $1M
+══════════════════════════════════ -->
+<div class="page active" id="page-0">
+
+  <div class="hero-wrap">
+    <div class="badge">⚡ Real-Life Wealth Blueprint — 2024</div>
+    <h1 class="hero-title">
+      <span class="line1">Your Road To</span>
+      <span class="line2">$1,000,000</span>
+    </h1>
+    <p class="hero-sub">Not luck. Not crypto jackpots. A proven, step-by-step system that ordinary people have used to build extraordinary wealth — starting from zero.</p>
+    <div class="hero-ctas">
+      <a href="#" class="btn btn-fill" onclick="switchPage(1);return false">Explore Strategies →</a>
+      <a href="#" class="btn btn-outline" onclick="switchPage(2);return false">Build the Mindset</a>
+    </div>
+  </div>
+
+  <!-- 6 Foundation Cards -->
+  <div class="cards-row">
+    <div class="card-3d" data-tilt>
+      <div class="card-num">01</div>
+      <div class="card-accent" style="background:rgba(255,209,102,0.15);color:var(--gold)">💼</div>
+      <h3 class="card-h">Build One Skill</h3>
+      <p class="card-p">Pick one high-income skill — copywriting, coding, sales, design. Spend 6–12 months becoming top-10% in it. This is your first engine.</p>
+    </div>
+    <div class="card-3d" data-tilt>
+      <div class="card-num">02</div>
+      <div class="card-accent" style="background:rgba(239,71,111,0.15);color:var(--coral)">📈</div>
+      <h3 class="card-h">Stack Cash Flow</h3>
+      <p class="card-p">Trade your skill for money — freelance, consulting, a job. The goal: earn more than you spend. Save 30–50% aggressively, no exceptions.</p>
+    </div>
+    <div class="card-3d" data-tilt>
+      <div class="card-num">03</div>
+      <div class="card-accent" style="background:rgba(6,214,160,0.15);color:var(--teal)">🏗️</div>
+      <h3 class="card-h">Build a Business</h3>
+      <p class="card-p">Package your skill into a product or service. A $5k/month business that can run without you is worth $500k–$1M on paper.</p>
+    </div>
+    <div class="card-3d" data-tilt>
+      <div class="card-num">04</div>
+      <div class="card-accent" style="background:rgba(155,93,229,0.15);color:var(--purple)">🔄</div>
+      <h3 class="card-h">Automate & Scale</h3>
+      <p class="card-p">Hire, delegate, systemise. Turn your business into a machine. Free your time. Reinvest every dollar back into growth.</p>
+    </div>
+    <div class="card-3d" data-tilt>
+      <div class="card-num">05</div>
+      <div class="card-accent" style="background:rgba(17,138,178,0.15);color:var(--blue)">📊</div>
+      <h3 class="card-h">Invest the Surplus</h3>
+      <p class="card-p">Index funds, real estate, or angel investing. Compound interest is the quiet engine of every fortune. Time in market beats timing the market.</p>
+    </div>
+    <div class="card-3d" data-tilt>
+      <div class="card-num">06</div>
+      <div class="card-accent" style="background:rgba(255,209,102,0.15);color:var(--gold)">🌐</div>
+      <h3 class="card-h">Build Your Network</h3>
+      <p class="card-p">Your net worth is your network. Every high-value connection you make is a door to opportunities, partnerships, and knowledge you can't buy.</p>
+    </div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="timeline-section">
+    <p class="section-eyebrow reveal" style="color:var(--teal)">The Real-Life Roadmap</p>
+    <h2 class="section-heading reveal">From <em>Zero</em> to<br>One Million</h2>
+
+    <div class="tl">
+      <div class="tl-item">
+        <div class="tl-bullet" style="background:rgba(255,209,102,0.1);border-color:var(--gold);color:var(--gold)">🌱</div>
+        <div class="tl-body">
+          <p class="tl-phase" style="color:var(--gold)">Year 0–1 · Foundation</p>
+          <h3 class="tl-title">Learn. Earn. Survive.</h3>
+          <p class="tl-desc">Pick your high-income skill. Consume everything. Work for free at first. Land your first $1k month. Validate you can earn. Cut every unnecessary expense. Save your first $5,000 emergency fund. Your only metric: skill improvement, not money yet.</p>
+          <div class="tl-chips">
+            <span class="chip" style="border-color:rgba(255,209,102,0.3);color:var(--gold)">Copywriting</span>
+            <span class="chip" style="border-color:rgba(255,209,102,0.3);color:var(--gold)">Freelance</span>
+            <span class="chip" style="border-color:rgba(255,209,102,0.3);color:var(--gold)">$5k saved</span>
+          </div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-bullet" style="background:rgba(239,71,111,0.1);border-color:var(--coral);color:var(--coral)">🔥</div>
+        <div class="tl-body">
+          <p class="tl-phase" style="color:var(--coral)">Year 1–2 · Momentum</p>
+          <h3 class="tl-title">Build to $5k/Month.</h3>
+          <p class="tl-desc">Raise your rates. Niche down to one specific outcome you deliver. Create a personal brand online — document your journey. Get 3–5 steady clients paying $1,000/month each. Reinvest in tools, courses, and mentors. Hit $10,000 in savings.</p>
+          <div class="tl-chips">
+            <span class="chip" style="border-color:rgba(239,71,111,0.3);color:var(--coral)">Personal Brand</span>
+            <span class="chip" style="border-color:rgba(239,71,111,0.3);color:var(--coral)">Retainer Clients</span>
+            <span class="chip" style="border-color:rgba(239,71,111,0.3);color:var(--coral)">$10k saved</span>
+          </div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-bullet" style="background:rgba(6,214,160,0.1);border-color:var(--teal);color:var(--teal)">🚀</div>
+        <div class="tl-body">
+          <p class="tl-phase" style="color:var(--teal)">Year 2–3 · Productize</p>
+          <h3 class="tl-title">Launch Your First Product.</h3>
+          <p class="tl-desc">Stop trading time for money. Create a course, SaaS, productized service, or agency. Hire your first VA or contractor. Revenue goal: $10k–$20k/month. Put $50k into low-cost index funds. You now have assets working for you.</p>
+          <div class="tl-chips">
+            <span class="chip" style="border-color:rgba(6,214,160,0.3);color:var(--teal)">Digital Product</span>
+            <span class="chip" style="border-color:rgba(6,214,160,0.3);color:var(--teal)">First Hire</span>
+            <span class="chip" style="border-color:rgba(6,214,160,0.3);color:var(--teal)">$50k invested</span>
+          </div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-bullet" style="background:rgba(155,93,229,0.1);border-color:var(--purple);color:var(--purple)">💎</div>
+        <div class="tl-body">
+          <p class="tl-phase" style="color:var(--purple)">Year 3–5 · Scale</p>
+          <h3 class="tl-title">The Million-Dollar Moment.</h3>
+          <p class="tl-desc">By year 5, with a $20k/month business running somewhat independently, a growing investment portfolio, and equity in your company — you cross $1M net worth. Most people who follow this path do it in 3–7 years. It is not a miracle, it is math.</p>
+          <div class="tl-chips">
+            <span class="chip" style="border-color:rgba(155,93,229,0.3);color:var(--purple)">$20k/month</span>
+            <span class="chip" style="border-color:rgba(155,93,229,0.3);color:var(--purple)">Equity Built</span>
+            <span class="chip" style="border-color:rgba(155,93,229,0.3);color:var(--purple)">$1M net worth ✓</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 2 — MARKETING STRATEGIES
+══════════════════════════════════ -->
+<div class="page" id="page-1">
+
+  <div class="strat-hero">
+    <p class="section-eyebrow reveal" style="color:var(--teal)">6 Battle-Tested Strategies</p>
+    <h2 class="section-heading reveal">Marketing That<br><em style="-webkit-text-fill-color:initial;background:none;color:var(--coral)">Actually</em> Makes Money</h2>
+    <p style="color:rgba(255,255,255,0.45);font-size:1rem;line-height:1.75;max-width:560px;margin-top:1rem;font-weight:300" class="reveal">
+      Every million-dollar business runs on a marketing system. Here are the 6 that produce the highest ROI — with real tactics, not theory.
+    </p>
+  </div>
+
+  <div class="strat-grid">
+    <div class="strat-block s1 reveal">
+      <span class="strat-icon">✍️</span>
+      <span class="strat-num">01</span>
+      <h3 class="strat-h">Content Marketing & Personal Brand</h3>
+      <p class="strat-p">Long-form content compounds over time. A single piece of great content can bring you leads for years. Your personal brand is your moat — competitors can copy your product, not your reputation.</p>
+      <ul class="strat-tactics">
+        <li>Post 1 high-value LinkedIn/X thread per day for 90 days</li>
+        <li>Write 1 SEO-optimised blog post per week targeting buyer intent keywords</li>
+        <li>Launch a newsletter. $100 → $10k/month case studies are everywhere</li>
+        <li>Repurpose every piece of content across 5 platforms</li>
+        <li>Document your journey publicly — authenticity outperforms polish</li>
+      </ul>
+    </div>
+    <div class="strat-block s2 reveal">
+      <span class="strat-icon">🎯</span>
+      <span class="strat-num">02</span>
+      <h3 class="strat-h">Paid Advertising (Performance Marketing)</h3>
+      <p class="strat-p">Every dollar into a profitable ad system returns multiples. The goal is not to spend on ads — it's to build a machine where $1 in produces $3+ out. Master one platform before diversifying.</p>
+      <ul class="strat-tactics">
+        <li>Start with Meta Ads: test 20 creatives, find 3 winners, scale those</li>
+        <li>Build a proper funnel: Ad → Landing Page → Email Sequence → Offer</li>
+        <li>Never scale losing ads. Let data, not ego, make decisions</li>
+        <li>Use retargeting to capture warm audiences at 5× lower cost</li>
+        <li>Track LTV not just CPA — profitable customers > cheap clicks</li>
+      </ul>
+    </div>
+    <div class="strat-block s3 reveal">
+      <span class="strat-icon">📧</span>
+      <span class="strat-num">03</span>
+      <h3 class="strat-h">Email Marketing & Owned Audiences</h3>
+      <p class="strat-p">Email is the highest-ROI channel in existence — $42 back for every $1 spent. You own your list. No algorithm can take it away. A 10,000-person list that trusts you is worth $10k–$100k/month.</p>
+      <ul class="strat-tactics">
+        <li>Build a lead magnet that solves one urgent problem for free</li>
+        <li>Write a 7-email welcome sequence that delivers value before asking</li>
+        <li>Send 3× per week minimum. Consistency builds trust</li>
+        <li>Segment by behaviour: clickers, buyers, and lurkers need different emails</li>
+        <li>A/B test subject lines relentlessly — open rate is the bottleneck</li>
+      </ul>
+    </div>
+    <div class="strat-block s4 reveal">
+      <span class="strat-icon">🔍</span>
+      <span class="strat-num">04</span>
+      <h3 class="strat-h">SEO & Organic Search</h3>
+      <p class="strat-p">People searching Google have purchase intent. Rank for the right keywords and you get free, highly-qualified traffic for years. A single #1 ranking can be worth $50k–$500k/year in equivalent ad spend.</p>
+      <ul class="strat-tactics">
+        <li>Target long-tail keywords with commercial intent first (e.g. "best X for Y")</li>
+        <li>Build topical authority: 50 articles on one niche beats 50 articles on 50 niches</li>
+        <li>Earn backlinks through original data, studies, and controversial takes</li>
+        <li>Technical SEO: fast pages, clean architecture, proper internal linking</li>
+        <li>Update old content — Google rewards freshness</li>
+      </ul>
+    </div>
+    <div class="strat-block s5 reveal">
+      <span class="strat-icon">🤝</span>
+      <span class="strat-num">05</span>
+      <h3 class="strat-h">Referral & Affiliate Marketing</h3>
+      <p class="strat-p">Let other people's audiences sell for you. A well-structured referral or affiliate programme can be your #1 acquisition channel with $0 upfront ad spend. Word-of-mouth scales non-linearly.</p>
+      <ul class="strat-tactics">
+        <li>Pay affiliates 30–50% for digital products — margins support it</li>
+        <li>Create a two-sided incentive: reward both referrer and referee</li>
+        <li>Partner with people who have your exact audience but aren't competitors</li>
+        <li>Make referral the path of least resistance: pre-written social posts, emails</li>
+        <li>Track every affiliate properly — dishonest tracking kills programmes</li>
+      </ul>
+    </div>
+    <div class="strat-block s6 reveal">
+      <span class="strat-icon">📱</span>
+      <span class="strat-num">06</span>
+      <h3 class="strat-h">Short-Form Video & Viral Loops</h3>
+      <p class="strat-p">TikTok, Reels, and YouTube Shorts are the fastest zero-to-audience channels in history. A single viral video can add 100,000 followers overnight. Attention is currency — go where the attention is.</p>
+      <ul class="strat-tactics">
+        <li>Hook in the first 1–2 seconds: lead with the payoff, not the setup</li>
+        <li>Post 1–3 times per day for 30 days before judging results</li>
+        <li>Reverse-engineer top performing content in your niche</li>
+        <li>Use CTAs to convert viewers → email subscribers → buyers</li>
+        <li>Reinvest ad budget to boost organic posts that already proved they work</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ROI Comparison -->
+  <div class="roi-section">
+    <div class="roi-grid">
+      <div>
+        <p class="section-eyebrow reveal" style="color:var(--gold)">By The Numbers</p>
+        <h2 class="section-heading reveal">Average <em>ROI</em> By<br>Channel</h2>
+        <p style="color:rgba(255,255,255,0.4);font-size:0.9rem;line-height:1.75;margin-top:1rem;font-weight:300" class="reveal">
+          Based on aggregate data from 2,000+ SMBs. Results vary — but these are the patterns that repeat. Email dominates. Paid scales fastest. SEO wins long-term.
+        </p>
+      </div>
+      <div class="roi-bars reveal">
+        <div class="roi-bar-wrap">
+          <div class="roi-bar-label"><span>Email Marketing</span><span class="roi-bar-val">4,200%</span></div>
+          <div class="roi-track"><div class="roi-fill" style="background:var(--gold);width:100%"></div></div>
+        </div>
+        <div class="roi-bar-wrap">
+          <div class="roi-bar-label"><span>SEO / Organic</span><span class="roi-bar-val">2,750%</span></div>
+          <div class="roi-track"><div class="roi-fill" style="background:var(--teal);width:65%"></div></div>
+        </div>
+        <div class="roi-bar-wrap">
+          <div class="roi-bar-label"><span>Referral Marketing</span><span class="roi-bar-val">1,800%</span></div>
+          <div class="roi-track"><div class="roi-fill" style="background:var(--purple);width:43%"></div></div>
+        </div>
+        <div class="roi-bar-wrap">
+          <div class="roi-bar-label"><span>Content Marketing</span><span class="roi-bar-val">1,500%</span></div>
+          <div class="roi-track"><div class="roi-fill" style="background:var(--blue);width:36%"></div></div>
+        </div>
+        <div class="roi-bar-wrap">
+          <div class="roi-bar-label"><span>Paid Social Ads</span><span class="roi-bar-val">340%</span></div>
+          <div class="roi-track"><div class="roi-fill" style="background:var(--coral);width:8%"></div></div>
+        </div>
+        <div class="roi-bar-wrap">
+          <div class="roi-bar-label"><span>Short-Form Video</span><span class="roi-bar-val">∞ (organic)</span></div>
+          <div class="roi-track"><div class="roi-fill" style="background:linear-gradient(90deg,var(--gold),var(--coral));width:90%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 3 — MINDSET & SYSTEMS
+══════════════════════════════════ -->
+<div class="page" id="page-2">
+
+  <div class="mindset-hero">
+    <p class="section-eyebrow reveal" style="color:var(--purple)">The Inner Game</p>
+    <div class="big-quote reveal">"Millionaires don't have different <span>opportunities</span> — they have different <span>operating systems</span>."</div>
+    <p style="color:rgba(255,255,255,0.35);font-size:0.9rem;margin-top:1rem;font-weight:300" class="reveal">
+      Every strategy on page 2 fails without the mindset and systems on this page. This is the actual foundation.
+    </p>
+  </div>
+
+  <!-- Systems grid -->
+  <div class="systems-grid">
+    <div class="sys-card reveal" style="background:linear-gradient(135deg,rgba(255,209,102,0.08),rgba(255,209,102,0.02));border:1px solid rgba(255,209,102,0.12)">
+      <div class="glow" style="background:var(--gold)"></div>
+      <div style="font-size:2rem;margin-bottom:1rem">🧠</div>
+      <h3 class="sys-h">The Wealth Mindset</h3>
+      <p class="sys-p">Money is a result. It flows to people who create value for others at scale. Shift from "how do I make money" to "how do I solve problems for many people at once."</p>
+      <ul class="sys-steps">
+        <li>Replace "I can't afford it" with "How can I afford it?"</li>
+        <li>See every failure as $10,000 in tuition — not a stop sign</li>
+        <li>Stop consuming, start creating. 80/20 rule on your time</li>
+        <li>Protect your time like a billionaire. Say no to 90% of requests</li>
+      </ul>
+    </div>
+    <div class="sys-card reveal" style="background:linear-gradient(135deg,rgba(239,71,111,0.08),rgba(239,71,111,0.02));border:1px solid rgba(239,71,111,0.12)">
+      <div class="glow" style="background:var(--coral)"></div>
+      <div style="font-size:2rem;margin-bottom:1rem">⚙️</div>
+      <h3 class="sys-h">The Daily Operating System</h3>
+      <p class="sys-p">Millionaires don't rely on motivation — they rely on systems. Your calendar is your life. If your highest-leverage work isn't blocked out, it doesn't happen.</p>
+      <ul class="sys-steps">
+        <li>Time-block 4 deep work hours before 12pm, no exceptions</li>
+        <li>Weekly review every Sunday: wins, losses, adjustments</li>
+        <li>Quarterly goals review — if the goal no longer excites you, kill it</li>
+        <li>Automate or delegate anything under $100/hr value to you</li>
+      </ul>
+    </div>
+    <div class="sys-card reveal" style="background:linear-gradient(135deg,rgba(6,214,160,0.08),rgba(6,214,160,0.02));border:1px solid rgba(6,214,160,0.12)">
+      <div class="glow" style="background:var(--teal)"></div>
+      <div style="font-size:2rem;margin-bottom:1rem">📚</div>
+      <h3 class="sys-h">The Learning System</h3>
+      <p class="sys-p">The average millionaire reads 2 books per month. Not self-help fluff — biographies, business, history, science. Information asymmetry is competitive advantage.</p>
+      <ul class="sys-steps">
+        <li>Read 30 minutes every morning before checking phone</li>
+        <li>Take notes in your own words — retention requires effort</li>
+        <li>Study one mentor deeply: read everything they've written</li>
+        <li>Invest 10% of income back into skills and education</li>
+      </ul>
+    </div>
+    <div class="sys-card reveal" style="background:linear-gradient(135deg,rgba(155,93,229,0.08),rgba(155,93,229,0.02));border:1px solid rgba(155,93,229,0.12)">
+      <div class="glow" style="background:var(--purple)"></div>
+      <div style="font-size:2rem;margin-bottom:1rem">🌐</div>
+      <h3 class="sys-h">The Network System</h3>
+      <p class="sys-p">Your next 5 figures comes from your current network. Your next 7 figures comes from a network you haven't built yet. Invest in relationships like an asset class.</p>
+      <ul class="sys-steps">
+        <li>Give before you ask. Always. Every single time.</li>
+        <li>One coffee or DM conversation per day with someone ahead of you</li>
+        <li>Attend 2 conferences per year where your dream clients gather</li>
+        <li>Build in public — your audience is your network at scale</li>
+      </ul>
+    </div>
+    <div class="sys-card reveal" style="background:linear-gradient(135deg,rgba(17,138,178,0.08),rgba(17,138,178,0.02));border:1px solid rgba(17,138,178,0.12)">
+      <div class="glow" style="background:var(--blue)"></div>
+      <div style="font-size:2rem;margin-bottom:1rem">💰</div>
+      <h3 class="sys-h">The Money System</h3>
+      <p class="sys-p">Rich people don't budget — they allocate. Every dollar has a job. Build an allocation system and stick to it automatically, so discipline isn't required.</p>
+      <ul class="sys-steps">
+        <li>50% operating expenses, 20% reinvest in business, 20% invest, 10% lifestyle</li>
+        <li>Automate transfers the day you get paid — pay yourself first</li>
+        <li>Never lifestyle-creep until your investments exceed your expenses</li>
+        <li>One income stream is fragile. Build 3 before you relax.</li>
+      </ul>
+    </div>
+    <div class="sys-card reveal" style="background:linear-gradient(135deg,rgba(255,209,102,0.06),rgba(239,71,111,0.06));border:1px solid rgba(255,255,255,0.08)">
+      <div class="glow" style="background:var(--coral)"></div>
+      <div style="font-size:2rem;margin-bottom:1rem">🏃</div>
+      <h3 class="sys-h">The Energy System</h3>
+      <p class="sys-p">Your body is your most important business asset. CEOs who sleep 8 hours and exercise daily consistently outperform those who grind on 5. Energy management is leverage.</p>
+      <ul class="sys-steps">
+        <li>8 hours of sleep is non-negotiable — protect it like a meeting</li>
+        <li>Exercise 5 days per week: it compounds like an investment</li>
+        <li>Eliminate decision fatigue: same breakfast, same routine</li>
+        <li>Meditate 10 minutes daily — stress is an IQ killer</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Income Pyramid -->
+  <div class="pyramid-section">
+    <p class="section-eyebrow reveal" style="color:var(--gold)">Income Architecture</p>
+    <h2 class="section-heading reveal">Build The <em>Pyramid</em></h2>
+    <p style="color:rgba(255,255,255,0.4);margin-top:0.5rem;font-weight:300;font-size:0.9rem" class="reveal">
+      Most millionaires follow this income structure. Start at the base. Each level funds the next.
+    </p>
+    <div class="pyramid reveal">
+      <div class="pyr-row" style="width:90%;height:54px;background:linear-gradient(90deg,#0a0812,rgba(155,93,229,0.4));border:1px solid rgba(155,93,229,0.3);color:var(--purple)">
+        <span>🏆 Equity & Exits — Business ownership, shares, stakes</span>
+        <span class="pyr-amt">$500k–$10M+</span>
+      </div>
+      <div class="pyr-row" style="width:75%;height:54px;background:linear-gradient(90deg,#0a0812,rgba(17,138,178,0.35));border:1px solid rgba(17,138,178,0.3);color:var(--blue)">
+        <span>📊 Investments — Index funds, real estate, dividends</span>
+        <span class="pyr-amt">$50k–$500k</span>
+      </div>
+      <div class="pyr-row" style="width:60%;height:54px;background:linear-gradient(90deg,#0a0812,rgba(6,214,160,0.3));border:1px solid rgba(6,214,160,0.3);color:var(--teal)">
+        <span>🏗️ Business Income — Products, SaaS, agency</span>
+        <span class="pyr-amt">$10k–$100k/mo</span>
+      </div>
+      <div class="pyr-row" style="width:45%;height:54px;background:linear-gradient(90deg,#0a0812,rgba(239,71,111,0.3));border:1px solid rgba(239,71,111,0.3);color:var(--coral)">
+        <span>💼 Service Income — Freelance, consulting</span>
+        <span class="pyr-amt">$3k–$20k/mo</span>
+      </div>
+      <div class="pyr-row" style="width:30%;height:54px;background:linear-gradient(90deg,#0a0812,rgba(255,209,102,0.25));border:1px solid rgba(255,209,102,0.3);color:var(--gold)">
+        <span>🌱 Skill — Foundation</span>
+        <span class="pyr-amt">Start here</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Habit Heatmap -->
+  <div class="habits-section">
+    <p class="section-eyebrow reveal" style="color:var(--coral)">Daily Consistency</p>
+    <h2 class="section-heading reveal" style="font-size:clamp(1.5rem,3vw,2.5rem)">The <em>Habit Grid</em> — Consistency Is The Skill</h2>
+    <p style="color:rgba(255,255,255,0.35);font-size:0.85rem;margin-top:0.5rem;font-weight:300" class="reveal">
+      Every cell = one day. Green = daily habits completed. The goal is chains, not perfection.
+    </p>
+    <div class="habits-grid reveal" id="habit-grid"></div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <strong>The Millionaire Playbook</strong> &nbsp;·&nbsp; 3 Pages. Real paths. No shortcuts.<br>
+  <span style="font-size:0.72rem;margin-top:0.5rem;display:block">Results depend on execution. The information above is educational, not financial advice.</span>
+</footer>
+
+<script>
+/* ═══════════════════════════════════
+   3D CANVAS BACKGROUND
+═══════════════════════════════════ */
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [], currentPage = 0;
+
+const PALETTES = [
+  ['#FFD166','#EF476F','#9B5DE5','#118AB2'],
+  ['#06D6A0','#118AB2','#FFD166','#EF476F'],
+  ['#9B5DE5','#EF476F','#06D6A0','#FFD166']
+];
+
+function resize(){
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+class Particle {
+  constructor(){this.reset()}
+  reset(){
+    this.x = Math.random()*W;
+    this.y = Math.random()*H;
+    this.z = Math.random()*800+100;
+    this.size = Math.random()*2.5+0.5;
+    this.speed = (Math.random()*0.4+0.1)*(Math.random()>.5?1:-1);
+    this.vy = (Math.random()*0.3+0.1)*(Math.random()>.5?1:-1);
+    this.vz = -(Math.random()*1.5+0.5);
+    const pal = PALETTES[currentPage];
+    this.color = pal[Math.floor(Math.random()*pal.length)];
+    this.alpha = Math.random()*0.6+0.1;
+    this.type = Math.random()>.7 ? 'line':'dot';
+    this.angle = Math.random()*Math.PI*2;
+    this.angleSpeed = (Math.random()-.5)*0.02;
+  }
+  update(){
+    this.x += this.speed;
+    this.y += this.vy;
+    this.z += this.vz;
+    this.angle += this.angleSpeed;
+    if(this.z<1||this.x<-50||this.x>W+50||this.y<-50||this.y>H+50) this.reset();
+  }
+  draw(){
+    const scale = 800/this.z;
+    const sx = (this.x-W/2)*scale+W/2;
+    const sy = (this.y-H/2)*scale+H/2;
+    const r = this.size*scale;
+    const a = this.alpha*(1-this.z/900);
+    ctx.globalAlpha = Math.max(0,a);
+    ctx.fillStyle = this.color;
+    ctx.strokeStyle = this.color;
+    if(this.type==='dot'){
+      ctx.beginPath();ctx.arc(sx,sy,r,0,Math.PI*2);ctx.fill();
+    } else {
+      const len = r*12;
+      ctx.lineWidth = r*0.5;
+      ctx.beginPath();
+      ctx.moveTo(sx+Math.cos(this.angle)*len,sy+Math.sin(this.angle)*len);
+      ctx.lineTo(sx-Math.cos(this.angle)*len,sy-Math.sin(this.angle)*len);
+      ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  }
+}
+
+// Create particles
+for(let i=0;i<200;i++) particles.push(new Particle());
+
+// Big flowing orbs
+class Orb{
+  constructor(){
+    this.x=Math.random()*W;this.y=Math.random()*H;
+    this.r=Math.random()*250+150;
+    this.vx=(Math.random()-.5)*0.4;this.vy=(Math.random()-.5)*0.4;
+    this.hue=Math.random()*360;this.hueSpeed=Math.random()*0.5+0.1;
+    this.alpha=Math.random()*0.04+0.02;
+  }
+  update(){
+    this.x+=this.vx;this.y+=this.vy;this.hue+=this.hueSpeed;
+    if(this.x<-this.r)this.x=W+this.r;if(this.x>W+this.r)this.x=-this.r;
+    if(this.y<-this.r)this.y=H+this.r;if(this.y>H+this.r)this.y=-this.r;
+  }
+  draw(){
+    const pal = PALETTES[currentPage];
+    const color = pal[Math.floor(this.hue/90)%pal.length];
+    const g=ctx.createRadialGradient(this.x,this.y,0,this.x,this.y,this.r);
+    g.addColorStop(0,color.replace('#','')!==color?color+'80':'rgba(255,255,255,0.3)');
+    g.addColorStop(1,'transparent');
+    ctx.globalAlpha=this.alpha;
+    ctx.fillStyle=g;
+    ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=1;
+  }
+}
+const orbs=[];
+for(let i=0;i<8;i++) orbs.push(new Orb());
+
+function animate(){
+  ctx.clearRect(0,0,W,H);
+  // dark bg
+  ctx.fillStyle=`rgba(10,8,18,0.88)`;ctx.fillRect(0,0,W,H);
+  orbs.forEach(o=>{o.update();o.draw()});
+  particles.forEach(p=>{p.update();p.draw()});
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* ═══ PAGE SWITCHING ═══ */
+function switchPage(i){
+  document.querySelectorAll('.page').forEach((p,idx)=>{
+    p.classList.toggle('active',idx===i);
+  });
+  document.querySelectorAll('.nav-tab').forEach((t,idx)=>{
+    t.classList.toggle('active',idx===i);
+  });
+  currentPage=i;
+  window.scrollTo({top:0,behavior:'smooth'});
+  // re-trigger reveals
+  triggerReveals();
+  // update particle colors
+  particles.forEach(p=>{
+    const pal=PALETTES[i];
+    p.color=pal[Math.floor(Math.random()*pal.length)];
+  });
+}
+
+/* ═══ CURSOR ═══ */
+let mx=0,my=0,rx=0,ry=0;
+const dot=document.getElementById('cur-dot');
+const ring=document.getElementById('cur-ring');
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});
+(function curLoop(){
+  dot.style.left=mx+'px';dot.style.top=my+'px';
+  rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;
+  ring.style.left=rx+'px';ring.style.top=ry+'px';
+  requestAnimationFrame(curLoop);
+})();
+document.querySelectorAll('a,button,.card-3d,.strat-block,.sys-card,.pyr-row').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{
+    dot.style.transform='translate(-50%,-50%) scale(2)';
+    ring.style.width='60px';ring.style.height='60px';
+    ring.style.borderColor='rgba(255,209,102,0.6)';
+  });
+  el.addEventListener('mouseleave',()=>{
+    dot.style.transform='translate(-50%,-50%) scale(1)';
+    ring.style.width='40px';ring.style.height='40px';
+    ring.style.borderColor='rgba(255,255,255,0.5)';
+  });
+});
+
+/* ═══ 3D TILT on cards ═══ */
+document.addEventListener('mousemove',e=>{
+  document.querySelectorAll('.card-3d').forEach(card=>{
+    const rect=card.getBoundingClientRect();
+    const cx=rect.left+rect.width/2;
+    const cy=rect.top+rect.height/2;
+    const dx=(e.clientX-cx)/rect.width;
+    const dy=(e.clientY-cy)/rect.height;
+    const dist=Math.sqrt(dx*dx+dy*dy);
+    if(dist<0.8){
+      card.style.setProperty('--rx',(-dy*12)+'deg');
+      card.style.setProperty('--ry',(dx*12)+'deg');
+      card.style.setProperty('--mx',(dx*100+50)+'%');
+      card.style.setProperty('--my',(dy*100+50)+'%');
+    }
+  });
+});
+
+/* ═══ SCROLL REVEAL ═══ */
+function triggerReveals(){
+  setTimeout(()=>{
+    const els=document.querySelectorAll('.page.active .reveal, .page.active .tl-item');
+    const obs=new IntersectionObserver(entries=>{
+      entries.forEach((entry,i)=>{
+        if(entry.isIntersecting){
+          setTimeout(()=>{
+            entry.target.classList.add('vis');
+            if(entry.target.classList.contains('roi-fill')){
+              entry.target.style.transform='scaleX(1)';
+            }
+          },i*80);
+          obs.unobserve(entry.target);
+        }
+      });
+    },{threshold:0.1});
+    els.forEach(el=>obs.observe(el));
+
+    // ROI bars
+    document.querySelectorAll('.roi-fill').forEach(bar=>{
+      const obs2=new IntersectionObserver(entries=>{
+        entries.forEach(entry=>{
+          if(entry.isIntersecting){entry.target.classList.add('vis');obs2.unobserve(entry.target)}
+        });
+      },{threshold:0.5});
+      obs2.observe(bar);
+    });
+  },100);
+}
+triggerReveals();
+
+/* ═══ HABIT HEATMAP ═══ */
+const grid=document.getElementById('habit-grid');
+if(grid){
+  const cols=12,rows=7;
+  const palette=[
+    'rgba(255,255,255,0.04)','rgba(6,214,160,0.2)','rgba(6,214,160,0.4)',
+    'rgba(6,214,160,0.6)','rgba(6,214,160,0.85)','rgba(255,209,102,0.9)'
+  ];
+  grid.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+  for(let i=0;i<cols*rows;i++){
+    const cell=document.createElement('div');
+    cell.className='habit-cell';
+    const intensity=Math.floor(Math.pow(Math.random(),1.5)*palette.length);
+    cell.style.background=palette[intensity];
+    cell.title=`Day ${i+1}: ${intensity===0?'Missed':intensity<3?'Partial':'Completed'}`;
+    grid.appendChild(cell);
+  }
+}
+</script>
+</body>
+</html>
